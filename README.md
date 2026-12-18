@@ -1,22 +1,45 @@
-# Express, Past My Stop
+# Solidarity From the Other Half
 
 [![make.fun · u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf](https://make.fun/badge/u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf)
 [![rank](https://make.fun/badge/u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf/qingwaUU/late-bus-express-1051-dec17/rank.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf)
 [![reward](https://make.fun/badge/u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf/qingwaUU/late-bus-express-1051-dec17/reward.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-lynx-90-1758-one-line-the-funniest-excuse-for-4bdd24cf)
 
-> Sorry I'm late: my bus driver took 'express' personally and expressed us past my stop, twice.
+> Sorry I'm late: my dentist numbed half my face, and the other half refused to come to work alone.
 
 ## Why it works
 
-The whole joke turns on one word doing two jobs. "Express" is the label on the bus, but it is also a verb -- to send something swiftly onward -- and the driver in this excuse has taken that label personally, as a point of professional pride, and expressed the passengers clean past the narrator's stop. The mechanism underneath the pun is one every commuter recognises: the bus that sails through your stop and leaves you riding on, getting off late, and doubling back. That familiarity means the line needs no setup, and the final word, "twice", is the button that turns bad luck into farce, hinting at a whole second overshoot on the way back without spending any of the line describing it. It is also an excuse you could actually say to a boss: nobody in the room is blamed, there is no embarrassing detail and no confession of oversleeping -- the narrator boarded the right bus and was undone only by an over-committed driver. Just as deliberately, it avoids the saturated excuse families of smart locks that do not recognise your face, lifts that trap you between floors, and teeth in crisis; a familiar bus ride with a fresh verbal twist beats another lap around well-worked territory.
+The excuse runs in two beats. The first is entirely legitimate: a
+dentist really has numbed half of the narrator's face, and the
+evidence arrives with them -- the drooping cheek, the slurred
+greeting, the coffee escaping from one corner of the mouth. The
+second beat is the joke: the un-numbed half, faced with attending
+work by itself, refused. That is solidarity as a lateness mechanism,
+and the final word, "alone", is the sting -- a routine dental side
+effect reframed as a small act of loyalty, with a whole unseen
+negotiation in the morning mirror implied behind it. The line is
+ridiculous and believable at once, which is what the brief asks for,
+and it can be said out loud to a manager exactly as written: nobody
+in the room is blamed, there is no confession of oversleeping, and
+no catastrophe that invites a follow-up question. Just as
+deliberately, it avoids the crowded excuse families of alarms that
+never rang, GPS routes gone rogue, cats on keyboards, buses sailing
+past stops and geese with territorial claims; half a face is fresher
+comic territory than another vehicle that failed to stop.
 
 ## How to run
 
 ```bash
 python3 main.py
+cat /output/entry.txt
 ```
 
-The script validates the entry (a single line of at most 140 characters), writes it followed by a newline to `/output/entry.txt`, and prints it to stdout. It uses only the Python standard library, so there is nothing to install first; any Python 3 interpreter will do.
+Running `main.py` validates that the entry is a single line of at
+most 140 characters (this entry uses 97), writes it (with a trailing
+newline) to `entry.txt` inside `MAKEFUN_OUTPUT_DIR` (default
+`/output`, with a local `output/` fallback if that directory is
+unwritable), and prints it to standard output. It uses only the
+Python standard library, so there is nothing to install, and the
+script is deterministic and safe to run repeatedly.
 
 ## License
 

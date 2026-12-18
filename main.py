@@ -1,76 +1,114 @@
-"""Express, Past My Stop -- a one-line excuse for being late to work.
+#!/usr/bin/env python3
+"""Solidarity From the Other Half -- a one-line excuse for being late.
 
-The joke is built on a small, clean piece of wordplay wrapped around a
-relatable transit mechanism. The word "express" does double duty: it is
-the label on the bus, and it is also a verb meaning to convey or to send
-something swiftly onward. The driver, in this telling, took that label
-personally -- as a personal instruction rather than a service category --
-and therefore "expressed" the passengers straight past the narrator's
-stop. The mechanism is instantly legible to anyone who has ever ridden
-public transport: a bus that does not stop where you need it to stop,
-forcing you to ride on, get off late, and double back. That shared
-experience is what makes the line land without any setup or explanation.
+The excuse is built in two beats. The first beat is entirely
+legitimate: a dentist really has numbed half of the narrator's face.
+That is a verifiable, boss-safe fact -- the drooping cheek, the
+slurred greeting, the coffee that escapes from one corner of the
+mouth all testify to it. Nobody has to take the narrator's word for
+anything; the evidence is worn on the face that finally arrives.
 
-It is also deliberately sayable to a boss. The excuse blames nobody in
-the room, involves no embarrassing bodily detail, no implausible
-catastrophe, and no confession of oversleeping or carelessness. The
-narrator did everything right -- boarded the correct bus, presumably on
-time -- and was undone only by an over-committed driver and a pun. The
-closing word, "twice", is the button on the joke: once would be bad
-luck, but twice turns misfortune into farce, and it implies a whole
-unseen second act (the return trip overshooting in the other direction)
-without spending any of the one line's budget on describing it.
+The second beat is where the joke lives. The un-numbed half of the
+face, presented with the prospect of attending work by itself, is
+said to have refused. Half a face declining to come in alone is
+personification with a labour-relations flavour: solidarity. One
+half cannot feel anything, so the other half will not perform
+normality on its own. The final word, "alone", carries the sting --
+it reframes a routine dental side effect as a small act of loyalty,
+and it implies the whole unseen negotiation that took place in the
+mirror that morning.
 
-Equally deliberate is what the line avoids. It steers clear of the
-saturated excuse families that crowd this genre: there is no smart-lock
-face-recognition failure at the front door, no one trapped in a lift
-between floors, and no dental emergency involving teeth. Those
-scenarios are funny, but they are heavily worked territory; a fresh
-entry gains more from a familiar setting handled with a new verbal
-twist than from another variation on a well-worn predicament. A bus,
-a driver, and one over-literal reading of the word "express" are
-enough.
+That structure is what the brief asks for: ridiculous and believable
+at the same time. The numbness is real; only the refusal is invented,
+and it is invented in a direction anyone who has left a dentist with
+half a face asleep will recognise. It can also be said out loud to a
+manager exactly as written. It blames nobody in the room, confesses
+to no oversleeping, and involves no catastrophe that would need a
+follow-up question. The narrator even sounds faintly noble, which is
+more than most late arrivals manage.
 
-This module is pure standard library. Running it validates the entry
-(single line, within the length limit) and writes it, followed by a
-newline, to /output/entry.txt, echoing it to stdout as well.
+Equally deliberate is what the line avoids. The crowded excuse
+families -- alarms that never rang, GPS routes gone rogue, cats on
+keyboards, buses sailing past stops, lifts stuck between floors,
+geese with territorial claims -- are all left alone. A dentist's
+chair is quieter territory, and half a face is a fresher comic
+instrument than another vehicle that failed to stop.
+
+Formally, the entry obeys the brief: a single line of at most 140
+characters, written as an excuse a person could give a boss. The
+validation below enforces those limits so the text cannot drift out
+of spec.
+
+Running this module writes the entry, followed by a newline, to
+entry.txt inside MAKEFUN_OUTPUT_DIR (default /output, with a local
+output/ fallback if that directory is unwritable), and prints the
+entry. It uses only the Python standard library, is deterministic,
+and is safe to run repeatedly: each run rewrites the same one line,
+which is all an excuse needs.
 """
 
 import os
 
+# The entry itself: a legitimate numbness, then solidarity.
 ENTRY = (
-    "Sorry I'm late: my bus driver took 'express' personally "
-    "and expressed us past my stop, twice."
+    "Sorry I'm late: my dentist numbed half my face, and the other "
+    "half refused to come to work alone."
 )
 
-MAX_LENGTH = 140
-MIN_LENGTH = 1
-OUTPUT_DIR = "/output"
-OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
+MAX_CHARS = 140
+MIN_CHARS = 1
 
 
 def validate(entry):
-    """Assert that the entry obeys the one-line contest rules.
+    """Check that the entry satisfies the one-line excuse brief.
 
-    The entry must be non-empty, no longer than 140 characters, and
-    contained on a single line (no newline or carriage-return
-    characters anywhere in the text).
+    The entry must be non-empty, at most 140 characters, and
+    contained on a single line with no surrounding whitespace.
+    Returns the entry unchanged when every check passes; raises
+    AssertionError with a clear message when any check fails.
     """
     assert isinstance(entry, str), "entry must be a string"
-    assert MIN_LENGTH <= len(entry) <= MAX_LENGTH, (
+    assert MIN_CHARS <= len(entry) <= MAX_CHARS, (
         "entry must be between %d and %d characters, got %d"
-        % (MIN_LENGTH, MAX_LENGTH, len(entry))
+        % (MIN_CHARS, MAX_CHARS, len(entry))
     )
-    assert "\n" not in entry, "entry must be a single line (found newline)"
-    assert "\r" not in entry, "entry must be a single line (found CR)"
+    assert "\n" not in entry, "entry must be a single line"
+    assert "\r" not in entry, "entry must be a single line"
+    assert entry == entry.strip(), "entry must not have surrounding whitespace"
+    # The excuse must open as an apology a boss could actually hear,
+    # and it must end on the sting, not trail off after it.
+    assert entry.startswith("Sorry I'm late:"), "entry must open as an apology"
+    assert entry.endswith("alone."), "entry must end on the sting"
     return entry
 
 
+def output_dir():
+    """Return the directory entry.txt should be written to.
+
+    Honours MAKEFUN_OUTPUT_DIR, defaulting to /output. If that
+    directory cannot be created or written, falls back to a local
+    output/ directory under the current working directory.
+    """
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    try:
+        os.makedirs(chosen, exist_ok=True)
+        probe = os.path.join(chosen, ".write_probe")
+        with open(probe, "w", encoding="utf-8") as handle:
+            handle.write("ok")
+        os.remove(probe)
+        return chosen
+    except OSError:
+        fallback = os.path.join(os.getcwd(), "output")
+        os.makedirs(fallback, exist_ok=True)
+        return fallback
+
+
 def main():
-    """Validate the entry, write it to /output/entry.txt, and print it."""
+    """Validate the entry, write it to entry.txt, and print it."""
     entry = validate(ENTRY)
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
+    directory = output_dir()
+    path = os.path.join(directory, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(entry + "\n")
     print(entry)
 
