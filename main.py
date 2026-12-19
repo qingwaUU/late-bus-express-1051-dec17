@@ -1,117 +1,77 @@
 #!/usr/bin/env python3
-"""Solidarity From the Other Half -- a one-line excuse for being late.
+"""Long-Distance Relationship With My Car.
 
-The excuse is built in two beats. The first beat is entirely
-legitimate: a dentist really has numbed half of the narrator's face.
-That is a verifiable, boss-safe fact -- the drooping cheek, the
-slurred greeting, the coffee that escapes from one corner of the
-mouth all testify to it. Nobody has to take the narrator's word for
-anything; the evidence is worn on the face that finally arrives.
-
-The second beat is where the joke lives. The un-numbed half of the
-face, presented with the prospect of attending work by itself, is
-said to have refused. Half a face declining to come in alone is
-personification with a labour-relations flavour: solidarity. One
-half cannot feel anything, so the other half will not perform
-normality on its own. The final word, "alone", carries the sting --
-it reframes a routine dental side effect as a small act of loyalty,
-and it implies the whole unseen negotiation that took place in the
-mirror that morning.
-
-That structure is what the brief asks for: ridiculous and believable
-at the same time. The numbness is real; only the refusal is invented,
-and it is invented in a direction anyone who has left a dentist with
-half a face asleep will recognise. It can also be said out loud to a
-manager exactly as written. It blames nobody in the room, confesses
-to no oversleeping, and involves no catastrophe that would need a
-follow-up question. The narrator even sounds faintly noble, which is
-more than most late arrivals manage.
-
-Equally deliberate is what the line avoids. The crowded excuse
-families -- alarms that never rang, GPS routes gone rogue, cats on
-keyboards, buses sailing past stops, lifts stuck between floors,
-geese with territorial claims -- are all left alone. A dentist's
-chair is quieter territory, and half a face is a fresher comic
-instrument than another vehicle that failed to stop.
-
-Formally, the entry obeys the brief: a single line of at most 140
-characters, written as an excuse a person could give a boss. The
-validation below enforces those limits so the text cannot drift out
-of spec.
-
-Running this module writes the entry, followed by a newline, to
-entry.txt inside MAKEFUN_OUTPUT_DIR (default /output, with a local
-output/ fallback if that directory is unwritable), and prints the
-entry. It uses only the Python standard library, is deterministic,
-and is safe to run repeatedly: each run rewrites the same one line,
-which is all an excuse needs.
+Validates the one-line entry, writes it (plus a trailing newline) to
+entry.txt in the output directory, and prints it.  Standard library
+only, deterministic, no network or randomness.
 """
 
 import os
+import sys
+from pathlib import Path
 
-# The entry itself: a legitimate numbness, then solidarity.
-ENTRY = (
-    "Sorry I'm late: my dentist numbed half my face, and the other "
-    "half refused to come to work alone."
+
+# The entry itself.  Keep the wording and punctuation exactly as written;
+# note the em dash after "late".
+LINE = (
+    "Sorry I'm late — I parked on Level 3, came back on Level 5, "
+    "and spent twenty minutes in a long-distance relationship with my car."
 )
 
-MAX_CHARS = 140
-MIN_CHARS = 1
+MAX_LENGTH = 140
 
 
-def validate(entry):
-    """Check that the entry satisfies the one-line excuse brief.
+def validate(line: str) -> None:
+    """Raise SystemExit unless ``line`` is a valid one-liner.
 
-    The entry must be non-empty, at most 140 characters, and
-    contained on a single line with no surrounding whitespace.
-    Returns the entry unchanged when every check passes; raises
-    AssertionError with a clear message when any check fails.
+    Checks run before any file is written, so a bad entry never
+    leaves a partial entry.txt behind.
     """
-    assert isinstance(entry, str), "entry must be a string"
-    assert MIN_CHARS <= len(entry) <= MAX_CHARS, (
-        "entry must be between %d and %d characters, got %d"
-        % (MIN_CHARS, MAX_CHARS, len(entry))
-    )
-    assert "\n" not in entry, "entry must be a single line"
-    assert "\r" not in entry, "entry must be a single line"
-    assert entry == entry.strip(), "entry must not have surrounding whitespace"
-    # The excuse must open as an apology a boss could actually hear,
-    # and it must end on the sting, not trail off after it.
-    assert entry.startswith("Sorry I'm late:"), "entry must open as an apology"
-    assert entry.endswith("alone."), "entry must end on the sting"
-    return entry
+    if not line.strip():
+        raise SystemExit("error: entry must not be empty or whitespace only")
+    if len(line) > MAX_LENGTH:
+        raise SystemExit(
+            f"error: entry is {len(line)} characters, "
+            f"over the {MAX_LENGTH}-character limit"
+        )
+    if "\n" in line or "\r" in line:
+        raise SystemExit("error: entry must be a single line")
 
 
-def output_dir():
-    """Return the directory entry.txt should be written to.
+def resolve_output_dir() -> Path:
+    """Preferred output dir: $MAKEFUN_OUTPUT_DIR if set, else /output."""
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    return Path(configured) if configured else Path("/output")
 
-    Honours MAKEFUN_OUTPUT_DIR, defaulting to /output. If that
-    directory cannot be created or written, falls back to a local
-    output/ directory under the current working directory.
+
+def write_entry(line: str) -> Path:
+    """Write ``line`` + newline to entry.txt; return the path written.
+
+    Creates the preferred directory if needed; on OSError (e.g. /output
+    not writable locally) falls back to ./output relative to the cwd.
     """
-    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    try:
-        os.makedirs(chosen, exist_ok=True)
-        probe = os.path.join(chosen, ".write_probe")
-        with open(probe, "w", encoding="utf-8") as handle:
-            handle.write("ok")
-        os.remove(probe)
-        return chosen
-    except OSError:
-        fallback = os.path.join(os.getcwd(), "output")
-        os.makedirs(fallback, exist_ok=True)
-        return fallback
+    candidates = [resolve_output_dir(), Path("output")]
+    last_error: OSError | None = None
+
+    for directory in candidates:
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            target = directory / "entry.txt"
+            target.write_text(line + "\n", encoding="utf-8")
+            return target
+        except OSError as exc:  # fall through to the local fallback
+            last_error = exc
+            continue
+
+    raise SystemExit(f"error: could not write entry.txt: {last_error}")
 
 
-def main():
-    """Validate the entry, write it to entry.txt, and print it."""
-    entry = validate(ENTRY)
-    directory = output_dir()
-    path = os.path.join(directory, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(entry + "\n")
-    print(entry)
+def main() -> int:
+    validate(LINE)
+    write_entry(LINE)
+    print(LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
